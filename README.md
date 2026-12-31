@@ -1,98 +1,94 @@
-# Wirebrite - Visualforce to Lightning Migration for EG Manufacture
+# WireBrite – Visualforce to Lightning migration
 
-Wirebrite is a technology consulting firm tasked with migrating EG Manufacture’s Salesforce application from **Salesforce Classic** to **Lightning Experience**. EG Manufacture, a large tapestry manufacturer, is undergoing this migration to leverage the latest Salesforce features, improve user experience, and increase the efficiency of its sales team.
+[English](#english) · [Français](#français)
 
----
-
-## Prerequisites
-
-Before starting the migration, ensure you have the following tools installed and configured:
-
-- A command-line terminal (e.g., Terminal for macOS, Git Bash for Windows)
-- [Visual Studio Code](https://code.visualstudio.com/)
-- [Salesforce CLI](https://developer.salesforce.com/tools/sfdxcli) (for managing Salesforce environments)
-- [Salesforce Extensions Pack for Visual Studio Code](https://marketplace.visualstudio.com/items?itemName=salesforce.salesforcedx-vscode) (for Salesforce development)
-- Access to EG Manufacture’s Salesforce sandbox or production environment
-- [Live Server Extension](https://marketplace.visualstudio.com/items?itemName=ritwickdey.LiveServer) (optional for local file viewing)
+Prototype migrating two Salesforce Classic components to Lightning Experience: a Visualforce page rebuilt as a Lightning Web Component, and a JavaScript button rebuilt as an Aura quick action.
 
 ---
 
-## Installation
+## English
 
-To get started, follow these steps:
+### Context
 
-1. Open your terminal and navigate to the folder where you want to clone the project.
+EG Manufacture, a tapestry manufacturer, manages its leads and accounts in Salesforce Classic. Two customisations need to be rebuilt for Lightning Experience. This repository holds the original components and their Lightning replacements, side by side.
 
-2. Run the following command to clone the repository: git clone https://github.com/Aiyeesha/EGManufacture-VisualforceProject.git
-3. Open the cloned project in **Visual Studio Code**: 
+> **Project nature.** Training project (OpenClassrooms, French RNCP level 6 qualification) with a set scenario and starting components. It is a prototype of the two components, not a migration of the whole application, and it has never run in production.
 
-4. Refer to the [installation manual]([https://example.com/manuel-installation](https://s3-eu-west-1.amazonaws.com/course.oc-static.com/projects/Salesforce_P7_FR/Manuel+d'installation+EG+Manufacturing+.pdf)) provided by EG Manufacture to properly configure your development environment. This document contains detailed steps to ensure that your Salesforce org is properly configured and connected.
+### Before and after
 
-5. Ensure that you have set up a Salesforce sandbox or development environment to deploy and test the project.
+| Need                                     | Salesforce Classic                                              | Lightning Experience                                                                         |
+| ---------------------------------------- | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Search the opportunities of an account   | `VFOpptSearchPage` (Visualforce), `OpportunitySearchController` | `accountOpportunitiesSearch` (LWC), `AccountOpportunitiesController`                         |
+| Update the status of a lead in one click | `Update_Lead_Status` (JavaScript button)                        | `UpdateLeadStatus` (Aura), `LeadStatusController`, quick action `Update_Status_to_Contacted` |
 
----
+### Technical notes
 
-## Startup
+- **LWC search.** The Apex method is `cacheable=true` and called through `@wire`, so the list refreshes as the user types.
+- **Lead status.** The quick action updates the record, refreshes the view, and shows a toast if the update fails.
+- **Security.** All three controllers use `with sharing`, and search text is always passed as a bind variable. The original Visualforce controller concatenated it into the query, which allowed SOQL injection. It has been fixed here.
 
-Once the environment is set up and the repository is cloned, follow these steps to get started with the migration:
+### Known limits
 
-1. **Connect to Salesforce Org**:
-   - Use Salesforce CLI to authenticate your Salesforce org: sfdx force:auth:web:login -d -a "Your_Org_Alias"
-     
+- No Apex or Jest tests are included.
+- The controllers do not check object and field permissions (CRUD/FLS).
+- If the search fails, the LWC only writes the error to the browser console.
 
-2. **Deploy the Visualforce Pages**:
-   - Run the following command to deploy the Visualforce pages to your Salesforce environment: sfdx force:source:deploy -p force-app/main/default
+### Try it
 
-3. **Test in Salesforce Lightning**:
-   - Open the Salesforce org in your browser, switch to Lightning Experience, and navigate through the Visualforce pages to assess their functionality.
+Requires the [Salesforce CLI](https://developer.salesforce.com/tools/salesforcecli) and a development org. The [setup manual](https://s3-eu-west-1.amazonaws.com/course.oc-static.com/projects/Salesforce_P7_FR/Manuel+d'installation+EG+Manufacturing+.pdf) (in French) describes the starting org.
 
-4. **Migrate JavaScript Buttons**:
-   - Replace any JavaScript buttons that no longer function in Lightning using **Lightning Actions**.
+```bash
+git clone https://github.com/Aiyeesha/WireBrite-Consulting-Migration-Backup-Visualforce-jsbProject-.git wirebrite
+cd wirebrite
+sf org login web --alias wirebrite-dev
+sf project deploy start --metadata ApexClass --metadata ApexPage --metadata AuraDefinitionBundle --metadata LightningComponentBundle --metadata QuickAction --target-org wirebrite-dev
+```
 
-5. **Validate Compatibility**:
-   - Ensure all components are properly working by reviewing them in the **Lightning Experience** environment and making any necessary configuration adjustments.
+Then, in Setup:
 
----
-
-## Key Features
-
-This project focuses on the following major tasks:
-
-1. **Visualforce to Lightning Component Conversion**:
-   - Convert legacy Visualforce pages into **Lightning Components** for better performance and a modern user experience.
-
-2. **JavaScript Button Migration**:
-   - Replace obsolete JavaScript buttons with **Lightning Actions**, ensuring full compatibility with Lightning Experience.
-
-3. **Performance Enhancements**:
-   - Optimize the application for Lightning’s faster load times and smoother interactions.
-
-4. **Side-by-Side Interface Comparison**:
-   - Compare **Salesforce Classic** and **Lightning Experience** interfaces with screenshots and provide detailed explanations of the benefits of Lightning.
+1. Add `accountOpportunitiesSearch` to the account record page in Lightning App Builder.
+2. Add the "Update Status to Contacted" action to the lead page layout.
 
 ---
 
-## Benefits of Lightning Migration
+## Français
 
-Migrating to Salesforce Lightning offers several advantages for EG Manufacture:
+### Contexte
 
-- **Modern User Interface**: A more intuitive and customizable interface for users.
-- **Enhanced Productivity**: Lightning’s advanced features like **Kanban views** and **App Builder** streamline workflows.
-- **Access to Latest Features**: Only available in Lightning, new features such as **Einstein Analytics** and **Dynamic Forms** will enhance EG Manufacture’s sales operations.
-- **Mobile Compatibility**: Lightning Experience provides built-in mobile access, improving flexibility for the sales team.
+EG Manufacture, fabricant de tapisseries, gère ses leads et ses comptes dans Salesforce Classic. Deux développements spécifiques doivent être refaits pour Lightning Experience. Ce dépôt présente côte à côte les composants d'origine et leurs remplaçants Lightning.
 
----
+> **Nature du projet.** Projet de formation (OpenClassrooms, titre RNCP niveau 6), dont le scénario et les composants de départ sont imposés. C'est un prototype des deux composants, pas une migration de toute l'application, et il n'a jamais été mis en production.
 
-## Technologies Used
+### Avant et après
 
-- **Salesforce CLI**: For deployment and environment management
-- **Apex & Visualforce**: Custom backend and front-end logic
-- **Lightning Components**: To modernize and enhance the user experience
-- **JavaScript**: For handling button logic that needs conversion to Lightning standards
+| Besoin                                       | Salesforce Classic                                              | Lightning Experience                                                                          |
+| -------------------------------------------- | --------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Chercher les opportunités d'un compte        | `VFOpptSearchPage` (Visualforce), `OpportunitySearchController` | `accountOpportunitiesSearch` (LWC), `AccountOpportunitiesController`                          |
+| Mettre à jour le statut d'un lead en un clic | `Update_Lead_Status` (bouton JavaScript)                        | `UpdateLeadStatus` (Aura), `LeadStatusController`, action rapide `Update_Status_to_Contacted` |
+
+### Points techniques
+
+- **Recherche en LWC.** La méthode Apex est `cacheable=true` et appelée par `@wire` : la liste se met à jour pendant la saisie.
+- **Statut du lead.** L'action rapide modifie l'enregistrement, rafraîchit la vue et affiche une notification en cas d'échec.
+- **Sécurité.** Les trois contrôleurs sont en `with sharing` et le texte recherché est toujours transmis par variable liée. Le contrôleur Visualforce d'origine l'insérait directement dans la requête, ce qui permettait une injection SOQL. Ce défaut est corrigé ici.
+
+### Limites connues
+
+- Aucun test Apex ou Jest n'est inclus.
+- Les contrôleurs ne vérifient pas les droits sur les objets et les champs (CRUD/FLS).
+- Si la recherche échoue, le LWC écrit seulement l'erreur dans la console du navigateur.
+
+### Essayer
+
+Il faut la [CLI Salesforce](https://developer.salesforce.com/tools/salesforcecli) et une org de développement. Le [manuel d'installation](https://s3-eu-west-1.amazonaws.com/course.oc-static.com/projects/Salesforce_P7_FR/Manuel+d'installation+EG+Manufacturing+.pdf) décrit l'org de départ.
+
+Les commandes sont celles de la [partie anglaise](#try-it). Ensuite, dans Setup :
+
+1. Ajoutez `accountOpportunitiesSearch` à la page d'enregistrement des comptes, dans Lightning App Builder.
+2. Ajoutez l'action « Update Status to Contacted » à la présentation de page des leads.
 
 ---
 
 ## Author
 
-**Aïcha Imène DAHOUMANE**  
-GitHub: [@Aiyeesha](https://github.com/Aiyeesha)
+**Aïcha Imène DAHOUMANE** · [@Aiyeesha](https://github.com/Aiyeesha)

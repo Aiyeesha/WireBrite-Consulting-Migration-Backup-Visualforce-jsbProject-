@@ -1,10 +1,7 @@
 /**
- * @description       : 
- * @author            : ChangeMeIn@UserSettingsUnder.SFDoc
- * @group             : 
- * @last modified on  : 11-07-2024
- * @last modified by  : ChangeMeIn@UserSettingsUnder.SFDoc
-**/
+ * @description Updates the status of a lead. Called by the UpdateLeadStatus Aura quick action,
+ *              which replaces the Update_Lead_Status JavaScript button from Salesforce Classic.
+ */
 public with sharing class LeadStatusController {
     @AuraEnabled
     public static void updateStatus(Id leadId, String status) {
